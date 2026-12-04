@@ -30,18 +30,24 @@ export const nav = [
   { label: 'Info', href: '/info' },
 ];
 
+// The clip that fills the home page's hero: a silent loop served from this
+// site, so it starts fast. `poster` is its first frame, shown while the clip
+// loads; re-export it whenever the clip changes. `alt` says what it shows.
+export const hero = {
+  video: '/video/has-pigment-gallery.mp4',
+  poster: '/img/has-pigment-gallery-poster.webp',
+  alt: 'A gallery wall of red, orange and yellow pigment, flowing slowly, with two visitors in front of it',
+};
+
+// The reel that Play reel plays over the hero, with sound.
 export const reel = {
   vimeo: '1216889002',
   // Optional direct MP4 of the reel. In Vimeo: the video's settings, ⋯ menu,
-  // Video file links, then Copy link on the 1080p version. When set, the hero
-  // plays this file instead of the Vimeo loop, which lets Play reel have sound
-  // on iPhones too. When empty, Play reel unmutes the Vimeo loop (desktop), and
+  // Video file links, then Copy link on the 1080p version. When set, Play reel
+  // plays this file instead of the Vimeo player, which lets it have sound on
+  // iPhones too. When empty, Play reel plays the reel from Vimeo (desktop), and
   // iPhones and iPads open the reel's page instead (href below).
   file: '',
-  // A still of the reel half a second in (its first frames are blank), shown
-  // over the hero until the reel plays, with a loading line under it. Re-export
-  // it if the reel's opening changes.
-  poster: '/img/reel-poster.webp',
   title: 'Santizo Reel 2026',
   credits: 'Direction · Design · Animation',
   // The reel's own page on this site (its project in src/data/work.ts), where it
