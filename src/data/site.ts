@@ -22,9 +22,12 @@ export const site = {
   indexable: true,
 };
 
-// Top bar links, left to right. Keep it short so it fits on a phone.
+// Top bar links, left to right. Keep it short so it fits on a phone: five fit
+// on one line down to 320px wide, with 15px to spare there.
+// XR jumps to /work's XR section, which has its own intro (there is no XR page).
 export const nav = [
   { label: 'Work', href: '/work' },
+  { label: 'XR', href: '/work#xr' },
   { label: 'Apps', href: '/apps' },
   { label: 'Burning Man', href: '/burning-man' },
   { label: 'Info', href: '/info' },
