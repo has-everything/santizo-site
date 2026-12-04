@@ -21,6 +21,10 @@ export function getStaticPaths() {
 interface Props { p: Project }
 const { p } = Astro.props;
 const group = groups[p.group];
+// XR projects are listed on /xr, the rest on /work: the crumbs lead back there
+const parent = p.group === 'xr'
+  ? { name: 'XR', href: '/xr', back: '← All XR', trail: group.label }
+  : { name: 'Work', href: '/work', back: '← All work', trail: `Work / ${group.label}` };
 
 const specs: [string, string][] = [
   ['Category', group.label],
@@ -43,15 +47,15 @@ const schema = [
     ...(p.year && { dateCreated: p.year }),
     author: author(),
   },
-  breadcrumbs([['Work', '/work'], [p.title, path]]),
+  breadcrumbs([[parent.name, parent.href], [p.title, path]]),
 ];
 ---
 <Base title={`${p.title} · Santizo`} description={description} schema={schema}>
   <Header />
 
   <div class="crumbs">
-    <a href="/work" class="mono cap hl hl-44">← All work</a>
-    <span class="mono cap muted">Work / {group.label}</span>
+    <a href={parent.href} class="mono cap hl hl-44">{parent.back}</a>
+    <span class="mono cap muted">{parent.trail}</span>
   </div>
 
   <section aria-label="Video" class="screen">

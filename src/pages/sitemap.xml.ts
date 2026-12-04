@@ -13,6 +13,7 @@ const paths = [
   '/work/has-space',
   '/work/has-records',
   '/work/has-flora',
+  '/xr',
   '/apps',
   ...appPages.map((a) => `/apps/${a.slug}`),
   '/burning-man',

@@ -188,16 +188,24 @@ export const xr = {
   clips: ['wrist-interaction', '3d-calculator', 'pinch-twist'].map((s) => tile(project(s), { withTag: false })),
 };
 
-// ---------- XR intro (/work, XR and interaction) ----------
+// ---------- XR page (/xr) ----------
 
-// The intro of the XR section on /work. It opened the XR page, which became
-// that section in Oct 2026 (/xr redirects to /work#xr). Written from the
-// owner's placeholder (AR, VR, mixed reality, code); his tools list is verbatim.
-export const xrIntro = {
+// Every project in group 'xr' lives here, not on /work (folded into /work in
+// Oct 2026, its own page again in Dec 2026). Intro written from the owner's
+// placeholder (AR, VR, mixed reality, code); his tools list is verbatim.
+// Order of `projects` is layout: the first runs full width, the rest two per
+// row, so keep the count odd (1 + pairs). A new XR project goes here too.
+export const xrPage = {
   lead: 'My lab for augmented, virtual and mixed reality, and the code behind them.',
   body: 'It starts with one question: what if your hands were the controller? Everything here is a working prototype, from pinch and twist gestures to dials, grids and a calculator you reach out and use.',
   covers: 'AR · VR · Mixed reality',
   tools: 'Unity · Unreal Engine · Cinema 4D · C# · Python · Xcode',
+  projects: [
+    'wrist-interaction',
+    '3d-calculator', 'pinch-twist',
+    'gauge-control', 'arrow-grid-system',
+    'hand-tracker', 'has-photo-booth',
+  ].map((s) => tile(project(s))),
 };
 
 // ---------- HAS Toyline (/work/has-toyline) ----------
