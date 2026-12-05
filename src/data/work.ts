@@ -534,8 +534,9 @@ export const floraTile: WorkItem = {
 // (02) Featured work. Order is layout: the first item runs full width, the
 // rest pair up in rows that alternate wide/narrow and narrow/wide, and a last
 // one on its own runs full width. Here, after the one-off pages, because it uses
-// their tiles (owner's order, Oct 2026: HAS Toyline, HAS Records, Splay,
-// HAS Space, Van Gogh · The Bedroom, HAS LP-19, HAS Lathe).
+// their tiles (owner's order, Dec 2026: HAS Toyline, Van Gogh · The Bedroom,
+// Splay, HAS Space, HAS Records, HAS LP-19, HAS Lathe; HAS Records and Van Gogh
+// swapped places then, from second and fifth in Oct 2026).
 const app = (title: string): WorkItem => {
   const t = tools.find((x) => x.title === title);
   if (!t) throw new Error(`No app "${title}" in tools (src/data/apps.ts)`);
@@ -545,12 +546,13 @@ const app = (title: string): WorkItem => {
 export const featured: WorkItem[] = [
   // The tile's subtitle is the page's, without the full stop, like the other captions
   { ...toylineTile, blurb: toyline.tagline.replace(/\.$/, '') },
-  recordsTile,
+  tile(project('van-gogh-the-bedroom')),
   // A 7 s loop instead of its Apps card: Splay's own quadcopter demo exploding,
   // holding, and coming back together, made with Splay's Render (no interface)
   { ...app('Splay'), media: { video: '/video/splay-tile.mp4', poster: '/img/apps/splay/tile-poster.webp' } },
   spaceTile,
-  ...['van-gogh-the-bedroom', 'has-lp-19'].map((s) => tile(project(s))),
+  recordsTile,
+  tile(project('has-lp-19')),
   // An 8 s loop instead of its line drawing: a vessel on the wheel, turning from
   // vase (celadon glaze) to bottle (terracotta) to bowl (brass), rendered in the app
   { ...app('HAS Lathe'), media: { video: '/video/has-lathe-tile.mp4', poster: '/img/apps/lathe/tile-poster.webp' } },
