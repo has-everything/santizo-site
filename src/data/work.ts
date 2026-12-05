@@ -294,7 +294,8 @@ export const toyline = {
  * downloading as soon as /work opens: an 8 s cut of the earlier, clean film at
  * 1280 px (1.5 MB), where the bare birch car is painted, printed and gets its
  * wheels. It stays the tile: the demo film has the interface and a caption band,
- * which do not read at tile size. */
+ * which do not read at tile size. (The home page, where HAS Toyline runs full
+ * width, plays a 19 s cut of the demo film instead: see `featured`.) */
 export const toylineTile: WorkItem = {
   title: toyline.title,
   blurb: toyline.blurb,
@@ -544,8 +545,15 @@ const app = (title: string): WorkItem => {
 };
 
 export const featured: WorkItem[] = [
-  // The tile's subtitle is the page's, without the full stop, like the other captions
-  { ...toylineTile, blurb: toyline.tagline.replace(/\.$/, '') },
+  // The tile's subtitle is the page's, without the full stop, like the other captions.
+  // Full width here, so it plays a 19 s cut of the page's demo film, with its
+  // captions, "Order a car" then "The line builds that exact car" (owner's ask,
+  // Dec 2026); the smaller tiles elsewhere keep the clean 8 s loop.
+  {
+    ...toylineTile,
+    blurb: toyline.tagline.replace(/\.$/, ''),
+    media: { video: '/video/has-toyline-home.mp4', poster: '/img/work/has-toyline/home-poster.webp' },
+  },
   tile(project('van-gogh-the-bedroom')),
   // A 7 s loop instead of its Apps card: Splay's own quadcopter demo exploding,
   // holding, and coming back together, made with Splay's Render (no interface)
