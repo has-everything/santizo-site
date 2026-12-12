@@ -432,29 +432,25 @@ function injectCss() {
   const s = document.createElement('style');
   s.id = 'css-platform';
   s.textContent = `
-.pf-dialog { --pf-scrim: color-mix(in srgb, var(--ink) 32%, transparent); --pf-shadow: color-mix(in srgb, var(--ink) 22%, transparent);
+.pf-dialog { --pf-scrim: rgba(0, 0, 0, .64);
   box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font-family: var(--f-display);
-  box-shadow: 0 18px 50px var(--pf-shadow); overflow: auto; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pf-dialog { --pf-scrim: color-mix(in srgb, var(--bg) 64%, transparent); --pf-shadow: color-mix(in srgb, var(--bg) 80%, transparent); }
-}
-:root[data-theme="dark"] .pf-dialog { --pf-scrim: color-mix(in srgb, var(--bg) 64%, transparent); --pf-shadow: color-mix(in srgb, var(--bg) 80%, transparent); }
+  border: 1px solid var(--ctl, var(--line)); border-radius: 0; background: var(--surface); color: var(--ink); font-family: var(--f-display);
+  overflow: auto; }
 .pf-dialog::backdrop { background: var(--pf-scrim); }
-.pf-box { padding: 16px 16px 14px; display: grid; gap: 10px; }
-.pf-title { margin: 0; font-size: 18px; font-weight: 800; font-stretch: 112%; line-height: 1.2; }
+.pf-box { padding: 20px; display: grid; gap: 12px; }
+.pf-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2; }
 .pf-file { margin: 0; font-family: var(--f-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .pf-lead { margin: 0; font-size: 13.5px; line-height: 1.45; }
 .pf-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.pf-btn { flex: 1 1 auto; min-height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px;
-  padding: 10px 14px; cursor: pointer; font: 700 13.5px var(--f-display); }
-.pf-btn.pf-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; }
+.pf-btn { flex: 1 1 auto; min-height: 44px; border: 1px solid var(--ctl, var(--line)); background: transparent; color: var(--ink); border-radius: 0;
+  padding: 10px 14px; cursor: pointer; font: 500 13px var(--f-display); }
+.pf-btn.pf-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 .pf-btn:disabled { opacity: .7; cursor: default; }
 .pf-btn:focus-visible, .pf-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pf-status { margin: 0; font-size: 12.5px; color: var(--muted); min-height: 1em; }
 .pf-status:empty { display: none; }
 .pf-text { box-sizing: border-box; width: 100%; min-height: 180px; max-height: 46vh; resize: vertical; padding: 8px 10px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line-strong, var(--line)); border-radius: 0; background: var(--bg); color: var(--ink);
   font: 12px/1.45 var(--f-mono); font-variant-numeric: tabular-nums; white-space: pre; overflow: auto; }
 `;
   document.head.append(s);

@@ -46,7 +46,10 @@ function renderTabs() {
     $('#tab' + cap(t)).tabIndex = on ? 0 : -1;
     $('#pane' + cap(t)).hidden = !on;
   }
-  $('#tabLesson').textContent = s.mode === 'challenges' ? 'Challenge' : 'Lesson';
+  // each tab is a number and its Japanese name over the English one; "Challenge" has no Japanese name yet, so it shows its number alone
+  $('#tabLesson .tl').textContent = s.mode === 'challenges' ? 'Challenge' : 'Lesson';
+  $('#tabLesson .tj').hidden = s.mode === 'challenges';
+  $('#app').dataset.tab = tab; // the stage's key hints name Enter only while the Order tab shows
   $('#tabs').style.gridTemplateColumns = `repeat(${(ledgerOn ? 1 : 0) + (orderOn ? 1 : 0) + 1}, minmax(0, 1fr))`;
 }
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => app.set({ tab: b.dataset.tab })));
@@ -74,6 +77,31 @@ function renderMode() {
   const m = app.state.mode;
   document.querySelectorAll('#appModes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.app === m));
   $('#app').classList.toggle('course', m === 'course');
+  renderMoney();
+}
+// the Money layer switch over the factory: yours on the Factory floor (M does the same); the course and the challenges keep it on
+function renderMoney() {
+  const b = $('#bMoney'); if (!b) return;
+  const free = app.state.mode === 'factory';
+  b.setAttribute('aria-pressed', !!app.state.moneyOn);
+  b.disabled = !free;
+  b.title = free ? 'Money layer (M)' : 'The money layer stays on in the course and the challenges';
+}
+function toggleMoney() {
+  if (app.state.mode !== 'factory') return;
+  app.set({ moneyOn: !app.state.moneyOn });
+  engine.toast?.(app.state.moneyOn ? 'Money layers on · <kbd>M</kbd> hides them' : 'Money layers off · <kbd>M</kbd> shows them');
+}
+$('#bMoney')?.addEventListener('click', toggleMoney);
+// Fullscreen, where the browser allows it (an embedded view may not)
+const fullBtn = $('#tFull');
+if (fullBtn && document.fullscreenEnabled) {
+  fullBtn.hidden = false;
+  fullBtn.addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())?.catch?.(() => { }); });
+  document.addEventListener('fullscreenchange', () => {
+    const on = !!document.fullscreenElement;
+    fullBtn.setAttribute('aria-pressed', on); fullBtn.setAttribute('aria-label', on ? 'Leave fullscreen' : 'Fullscreen');
+  });
 }
 document.querySelectorAll('#appModes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.app)));
 function setMode(mode) {
@@ -94,8 +122,7 @@ const isKey = (e, c) => e.key.toLowerCase() === c || (!/^[a-z]$/i.test(e.key) &&
 document.addEventListener('keydown', e => {
   if (typing(e) || e.repeat) return;
   if (isKey(e, 'm') && app.state.mode === 'factory') {
-    app.set({ moneyOn: !app.state.moneyOn });
-    engine.toast?.(app.state.moneyOn ? 'Money layers on · <kbd>M</kbd> hides them' : 'Money layers off · <kbd>M</kbd> shows them');
+    toggleMoney();
   } else if (isKey(e, 't')) {
     app.set({ tagsOn: !app.state.tagsOn });
     engine.toast?.(app.state.tagsOn ? 'Station tags on · <kbd>T</kbd> hides them' : 'Station tags off · <kbd>T</kbd> shows them');
@@ -106,6 +133,7 @@ app.on('change', ({ keys }) => {
   if (keys.some(k => ['R', 'up', 'price', 'layers', 'moneyOn', 'tagsOn', 'mode', 'unaided'].includes(k))) pushToEngine();
   if (keys.some(k => ['tab', 'layers', 'moneyOn', 'mode'].includes(k))) renderTabs();
   if (keys.includes('mode')) renderMode();
+  else if (keys.includes('moneyOn')) renderMoney();
   if (keys.includes('bank') || keys.includes('scenario')) pushBank();
 });
 pushToEngine(); renderTabs(); renderMode(); pushBank();

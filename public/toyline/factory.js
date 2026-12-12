@@ -2885,6 +2885,7 @@ function randomCfg() {
   };
 }
 const nextWo = () => 'WO-' + String(woCounter + 1).padStart(4, '0');
+const woNo = wo => 'No.' + String(wo).replace(/^WO-/, ''); // the Order tab's header: "Work order / No.0009" for WO-0009
 function stamp(c) { woCounter++; return { ...c, wo: 'WO-' + String(woCounter).padStart(4, '0') }; }
 // an order from any caller (lesson, challenge, form): known keys only, valid options, number as a string of 0-2 digits
 const CFG_KEYS = ['body', 'color', 'accent', 'livery', 'number', 'wheels', 'bumper', 'roof', 'finish'];
@@ -2902,27 +2903,26 @@ function order(c, place = 'queue') {
   const s = stamp(normCfg(c));
   return { wo: s.wo, cfg: s, def: BODIES[s.body], status: 'Queued for the line', place, cost: econ.carCost(s, R, UP), tab: { total: 0, lines: [] }, broughtForward: 0, scrapped: false };
 }
-function describe(c) {
+function describeBits(c) {
   const bits = [c.finish === 'raw' ? 'Oiled wood' : colorName(c.color)];
   if (c.livery !== 'plain') bits.push(nameOf(LIVERIES, c.livery).toLowerCase() + ' in ' + colorName(c.accent).toLowerCase());
   if (c.number) bits.push('No. ' + c.number);
   bits.push(nameOf(WHEELS, c.wheels).toLowerCase() + ' wheels');
   if (roofOk(c.body, c.roof) && c.roof !== 'none') bits.push(nameOf(ROOFS, c.roof).toLowerCase());
-  return bits.join(' · ');
+  return bits;
 }
+const describe = c => describeBits(c).join(' · ');
+const capFirst = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+// a model's picture on its button: the real side profile as a line drawing (the body's outline and its two wheels),
+// in the button's own colour, so the picked model can turn yellow in CSS
 function thumb(key) {
-  const c = document.createElement('canvas'); c.width = 140; c.height = 64;
-  const x = c.getContext('2d'), G = bodyGeo(key), def = BODIES[key];
-  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#15181B';
-  const sc = 128 / (G.B.xmax - G.B.xmin), ox = 6 - G.B.xmin * sc, base = 58;
-  x.fillStyle = ink; x.beginPath();
-  G.poly.forEach((p, i) => { const X = ox + p.x * sc, Y = base - p.y * sc; i ? x.lineTo(X, Y) : x.moveTo(X, Y); });
-  x.fill();
-  x.globalCompositeOperation = 'destination-out';
-  for (const w of def.windows) { x.beginPath(); w.forEach(([a, b], i) => i ? x.lineTo(ox + a * sc, base - b * sc) : x.moveTo(ox + a * sc, base - b * sc)); x.fill(); }
-  x.globalCompositeOperation = 'source-over';
-  for (const wx of def.wheels) { x.beginPath(); x.arc(ox + wx * sc, base - WCY * sc, WR * sc, 0, Math.PI * 2); x.fill(); }
-  return c;
+  const G = bodyGeo(key), def = BODIES[key];
+  const sc = 128 / (G.B.xmax - G.B.xmin), ox = 6 - G.B.xmin * sc, base = 58, n = v => +v.toFixed(1);
+  const d = G.poly.map((p, i) => `${i ? 'L' : 'M'}${n(ox + p.x * sc)} ${n(base - p.y * sc)}`).join('') + 'Z';
+  const wheels = def.wheels.map(wx => `<circle cx="${n(ox + wx * sc)}" cy="${n(base - WCY * sc)}" r="${n(WR * sc)}" fill="var(--surface)"/>`).join('');
+  const t = document.createElement('template');
+  t.innerHTML = `<svg viewBox="0 0 140 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"><path d="${d}"/>${wheels}</svg>`;
+  return t.content.firstChild;
 }
 // a form pick: the order changes, the preview rebuilds, everyone hears optionChanged
 function pickOpt(key, k) {
@@ -2931,17 +2931,16 @@ function pickOpt(key, k) {
   sync();
   emitE('optionChanged', { cfg: { ...cfg }, key });
 }
+// one field per choice: a <select> whose options carry the choice's key (data-k) and name (data-label). With the
+// prices layer on, refreshOrder adds each option's money line to its text and shows the picked one's under the field.
 function opts(id, list, key) {
-  const el = $(id); el.innerHTML = '';
+  const el = $(id); el.innerHTML = ''; el.dataset.key = key;
   for (const [k, label] of list) {
-    const b = document.createElement('button'); b.className = 'opt'; b.type = 'button';
-    b.dataset.key = key; b.dataset.k = k;
-    const l = document.createElement('span'); l.className = 'ol'; l.textContent = label;
-    const m = document.createElement('span'); m.className = 'om';
-    b.append(l, m);
-    b.onclick = () => pickOpt(key, k);
-    el.appendChild(b);
+    const o = document.createElement('option'); o.className = 'opt'; o.value = k; o.textContent = label;
+    o.dataset.key = key; o.dataset.k = k; o.dataset.label = label;
+    el.appendChild(o);
   }
+  el.onchange = () => pickOpt(key, el.value);
 }
 function swatches(id, key) {
   const el = $(id); el.innerHTML = '';
@@ -2951,6 +2950,14 @@ function swatches(id, key) {
     b.onclick = () => pickOpt(key, hex);
     el.appendChild(b);
   }
+}
+// Paint has one grid of swatches at a time: the body's or the accent's
+let paintTarget = 'color';
+function setPaintTarget(t) {
+  paintTarget = t === 'accent' ? 'accent' : 'color';
+  document.querySelectorAll('#fTarget button').forEach(b => b.setAttribute('aria-pressed', b.dataset.target === paintTarget));
+  $('#fColor').hidden = paintTarget !== 'color'; $('#fAccent').hidden = paintTarget !== 'accent';
+  dirty.order = true;
 }
 function drawThumbs() {
   const el = $('#fModel'); el.innerHTML = '';
@@ -2965,13 +2972,20 @@ function drawThumbs() {
 function buildForm() {
   drawThumbs();
   swatches('#fColor', 'color'); swatches('#fAccent', 'accent');
+  document.querySelectorAll('#fTarget button').forEach(b => b.onclick = () => setPaintTarget(b.dataset.target));
   opts('#fLivery', LIVERIES, 'livery'); opts('#fWheels', WHEELS, 'wheels'); opts('#fBumper', BUMPERS, 'bumper');
   opts('#fRoof', ROOFS, 'roof'); opts('#fFinish', FINISHES, 'finish');
   const num = $('#fNumber');
   num.setAttribute('inputmode', 'numeric');
   num.addEventListener('input', () => { num.value = num.value.replace(/\D/g, '').slice(0, 2); pickOpt('number', num.value); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawThumbs(); sync(); });
-  new MutationObserver(() => { drawThumbs(); sync(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // Enter in the race number sends the order, as it would in any form
+  num.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing) { e.preventDefault(); $('#bSend').click(); } });
+  // phones keep the fields behind one row that names what is picked (Edit opens them)
+  const more = $('#bMore'), fields = $('#orderFields');
+  if (more && fields) more.onclick = () => {
+    const open = fields.classList.toggle('open');
+    more.setAttribute('aria-expanded', open); $('#moreGo').textContent = open ? 'Done' : 'Edit →';
+  };
 }
 /* the Order tab's money: a mono line under each option (layer prices; minutes with layer minutes), deltas against the
    current order (layer deltas) with an accent dot when the option would change the cycle, the sticky price tag (SPEC §4.5) */
@@ -3000,11 +3014,23 @@ function setLine(el, o) {
   el.hidden = !o.text;
 }
 function refreshOrder() {
-  document.querySelectorAll('#paneOrder .opt, #fModel .model').forEach(b => {
+  document.querySelectorAll('#fModel .model').forEach(b => {
     const o = optionLine(b.dataset.key, b.dataset.k), m = b.querySelector('.om');
     setLine(m, o);
-    const base = b.querySelector('.ol, span:not(.om)')?.textContent || '';
+    const base = b.querySelector('span:not(.om)')?.textContent || '';
     if (o.label) b.setAttribute('aria-label', `${base}, ${o.label}`); else b.removeAttribute('aria-label');
+  });
+  // a field's list: every other choice reads "Name · what picking it would cost or change"; the picked one's own
+  // price sits under the field (data-line and data-dot hold the same figures for the checks)
+  document.querySelectorAll('#orderFields select').forEach(el => {
+    const key = el.dataset.key;
+    for (const op of el.options) {
+      const o = optionLine(key, op.dataset.k), cur = cfg[key] === op.dataset.k;
+      const text = op.dataset.label + (o.label && !cur ? ' · ' + o.label : '');
+      if (op.textContent !== text) op.textContent = text;
+      op.dataset.line = o.text; op.dataset.dot = o.dot ? '1' : '';
+    }
+    setLine(el.closest('.fld')?.querySelector('.om'), optionLine(key, cfg[key]));
   });
   const pr = lay('prices'), F = econ.CATALOG.finish[cfg.finish];
   // the paint is priced once, inside the finish (Finish shows paint + top coat), so this note must not read as a second price to add
@@ -3020,8 +3046,11 @@ function refreshOrder() {
   if (lay('meter')) parts.push(['Started', fmt.money2(k.started)]);
   if (lay('scrap')) parts.push(['To the door', fmt.money2(k.variable)]);
   if (unaided) parts.length = 0;
-  const tag = $('#priceTag'), html = parts.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  // the last money figure is the one the order comes to so far: it takes the accent, and rides on Send on phones
+  const tot = parts.filter(p => p[0] !== 'Cycle').pop();
+  const tag = $('#priceTag'), html = parts.map(p => `<div${p === tot ? ' class="tot"' : ''}><span>${p[0]}</span><b>${p[1]}</b></div>`).join('');
   if (tag && tag.dataset.sig !== html) { tag.dataset.sig = html; tag.innerHTML = html; tag.hidden = !parts.length; tag.setAttribute('aria-label', parts.map(p => p.join(' ')).join(', ')); }
+  setText('sendPrice', tot ? tot[1] : '');
   const belt = line.units.filter(u => u.slot < 7).length, bn = $('#beltNote');
   if (bn) bn.textContent = `${fmt.count(belt)} on belt · ${fmt.count(queue.length)} queued`;
   const fb = $('#bFill'); if (fb) fb.hidden = !fillButton;
@@ -3031,15 +3060,21 @@ function sync() {
   document.querySelectorAll('#fModel .model').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg.body));
   document.querySelectorAll('#fColor .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg.color));
   document.querySelectorAll('#fAccent .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg.accent));
-  const mark = (id, key) => document.querySelectorAll(id + ' .opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg[key]));
+  const mark = (id, key) => { const el = $(id); if (el.value !== cfg[key]) el.value = cfg[key]; };
   mark('#fLivery', 'livery'); mark('#fWheels', 'wheels'); mark('#fBumper', 'bumper'); mark('#fRoof', 'roof'); mark('#fFinish', 'finish');
   document.querySelectorAll('#fRoof .opt').forEach(b => { b.disabled = !roofOk(cfg.body, b.dataset.k); });
   if ($('#fNumber').value !== cfg.number) $('#fNumber').value = cfg.number;
-  $('#lModel').textContent = BODIES[cfg.body].name;
-  $('#lColor').textContent = colorName(cfg.color);
-  $('#lAccent').textContent = colorName(cfg.accent);
-  $('#woNext').textContent = nextWo();
-  $('#summary').textContent = `${BODIES[cfg.body].name}: ${describe(cfg)}.`;
+  $('#lColor').textContent = colorName(cfg.color); $('#cColor').style.background = cfg.color;
+  $('#lAccent').textContent = colorName(cfg.accent); $('#cAccent').style.background = cfg.accent;
+  // the header: the next number, the car by paint and model, then the rest of the order
+  const bits = describeBits(cfg);
+  $('#woNext').textContent = woNo(nextWo());
+  $('#woName').textContent = `${bits[0]} ${BODIES[cfg.body].name.toLowerCase()}`;
+  $('#summary').textContent = capFirst(bits.slice(1).join(' · ')).replace(/\bgt stripes\b/i, 'GT stripes'); // the line starts with a capital; GT keeps both of its own
+  // phones: the row that stands for the fields while they are folded away
+  const more = [nameOf(LIVERIES, cfg.livery), cfg.number ? 'No. ' + cfg.number : '', nameOf(WHEELS, cfg.wheels) + ' wheels',
+    cfg.bumper !== 'none' ? nameOf(BUMPERS, cfg.bumper) + ' bumpers' : '', cfg.roof !== 'none' ? nameOf(ROOFS, cfg.roof) : '', nameOf(FINISHES, cfg.finish)];
+  $('#moreSum').textContent = more.filter(Boolean).join(' · ');
   refreshOrder(); dirty.hud = dirty.strip = dirty.hmi = dirty.ring = true;
   clearTimeout(previewTimer); previewTimer = setTimeout(rebuildPreview, 60);
 }
@@ -3064,24 +3099,31 @@ let mode = 'overview', tracked = null, followWanted = null, ovPose = null;
 let anim = null;
 const lastFocus = new THREE.Vector3();
 // three-quarter view down the line (steeper along it on portrait screens), pulled back until the whole works, order preview
-// to truck cab and crane tops, fits between the HUD chips and the station strip, then centred
+// to truck cab and crane tops, fits between the controls on top and the strip and readouts at the bottom, then centred
 const OV_PTS = [[-36.6, 0, 0], [-33, 0, -3.6], [-33, 0, 4.8], [-29, 4.6, -7], [-29, 0, 8.2], [27.4, 12, -11.4], [27.4, 12, 11.4], [27.4, 0, 11.4], [60.2, 12, -11.4], [60.2, 12, 11.4], [60.2, 0, 11.4], [55, 1.3, -9.9], [78.6, 0, 1.7], [78.6, 5.3, -1.7], [64.8, 5.3, -1.7]].map(p => new THREE.Vector3(...p));
 function overviewPose() {
   const narrow = camera.aspect < 1.2, dir = (narrow ? new THREE.Vector3(-.88, .42, .22) : new THREE.Vector3(-.66, .46, .6)).normalize();
   const r = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up = new THREE.Vector3().crossVectors(dir, r), q = new THREE.Vector3(), tgt = new THREE.Vector3(20, 0, 0);
-  // fit the band between the HUD chips and the yamazumi strip (their heights change with the layers and the width)
-  const H = Math.max(1, stageEl.clientHeight), hud = $('#hud'), st = $('#strip');
+  // fit the band between the top controls and the bottom stack (strip, then readouts): their heights change with the layers and the width
+  const H = Math.max(1, stageEl.clientHeight), hud = $('#hud'), st = $('#hudBot') || $('#strip');
   const ft = hud && hud.offsetParent ? clamp((hud.offsetTop + hud.offsetHeight + 6) / H, 0, .4) : .06;
   const fb = st && st.offsetParent ? clamp((H - st.offsetTop + 6) / H, 0, .45) : .06;
   const T = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), ty = T * Math.max(.3, 1 - ft - fb) * .96, tx = T * .95 * camera.aspect, yc = (fb - ft) * T;
-  const fit = () => OV_PTS.reduce((d, p) => { q.subVectors(p, tgt); const z = q.dot(dir); return Math.max(d, z + Math.abs(q.dot(r)) / tx, z + Math.abs(q.dot(up)) / ty); }, 0);
-  for (let it = 0; it < 3; it++) {
-    const d = fit(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  // how far back the camera must be for every point to sit in that band. The band is ty either side of yc, and yc is
+  // well above the middle of the view now that the strip and the readouts sit under the factory, so the test is made
+  // against the band itself (exact), not against the middle of the view (the first pass, which only finds a start).
+  const yUp = ty + yc, yDn = Math.max(ty - yc, ty * .1);
+  const fit = exact => OV_PTS.reduce((d, p) => {
+    q.subVectors(p, tgt); const z = q.dot(dir), u = q.dot(up);
+    return Math.max(d, z + Math.abs(q.dot(r)) / tx, z + (!exact ? Math.abs(u) / ty : u >= 0 ? u / yUp : -u / yDn));
+  }, 0);
+  for (let it = 0; it < 6; it++) {
+    const d = fit(it > 0); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     for (const p of OV_PTS) { q.subVectors(p, tgt); const k = d - q.dot(dir), x = q.dot(r) / k, y = q.dot(up) / k; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     // recentre in the image plane, then slide along the view ray back down to the floor
     tgt.addScaledVector(r, (x0 + x1) / 2 * d).addScaledVector(up, ((y0 + y1) / 2 - yc) * d); tgt.addScaledVector(dir, -tgt.y / dir.y);
   }
-  return { pos: tgt.clone().addScaledVector(dir, fit()), tgt };
+  return { pos: tgt.clone().addScaledVector(dir, fit(true)), tgt };
 }
 function focusOf(car) { return car.root.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.0, 0)); }
 function offsetFor(m) {
@@ -3090,9 +3132,14 @@ function offsetFor(m) {
 }
 // reduced motion: camera moves become cuts
 function flyTo(getPos, getTgt, dur = 1.1) { anim = { t: 0, dur: reduceMotion ? 1e-3 : dur, p0: camera.position.clone(), t0: controls.target.clone(), getPos, getTgt }; }
+const CAMS = ['overview', 'follow', 'inspect'];
+function markCam(m, what) {
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  const lab = $('#camLab'); if (lab) lab.textContent = `CAM 0${CAMS.indexOf(m) + 1} / ${(what || m).toUpperCase()}`;
+}
 function setMode(m, car) {
   mode = m;
-  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  markCam(m);
   if (m === 'overview') { tracked = null; const p = ovPose = overviewPose(); flyTo(() => p.pos, () => p.tgt); }
   else {
     tracked = car || (m === 'follow' ? pickFollow() : (tracked || preview));
@@ -3105,7 +3152,7 @@ function setMode(m, car) {
 function flyToStation(i) {
   i = clamp(Math.round(i), 0, 6);
   mode = 'overview'; tracked = null;
-  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === 'overview'));
+  markCam('overview', `0${i + 1} ${STATIONS[i]}`);
   // low enough to look through the paint booth's clear front, far enough to see the cabinet and its HMI behind the line
   const narrow = camera.aspect < 1.2, tgt = new THREE.Vector3(SX[i], 1.6, -1.2);
   const pos = tgt.clone().add(new THREE.Vector3(narrow ? -3 : -5, 4.6, 17).multiplyScalar(narrow ? 1.45 : 1));
@@ -3323,10 +3370,14 @@ function drawHud() {
   dirty.hud = false;
   const running = line.phase !== 'idle' && speed > 0 && !stopped;
   $('#hRun').classList.toggle('run', running);
+  $('#hRun').classList.toggle('paused', stopped || speed === 0);
   setText('hState', stopped ? 'Stopped' : speed === 0 ? 'Paused' : line.phase === 'idle' ? 'Idle' : 'Running');
-  const c = cycleNow(), names = stationList(c.bott);
+  // the cycle, and beside it the station (or stations) that set it
+  const c = cycleNow(), names = c.bott.map(i => `0${i + 1} ${STATIONS[i]}`).join(' · ');
   showEl('hCycle', lay('cycle'));
-  setText('hCyc', `${fmt.min(c.cycle)} min${names ? ' · ' + names : ''}`);
+  setText('hCyc', `${fmt.min(c.cycle)} min`);
+  showEl('hBott', lay('cycle') && !!names);
+  setText('hBottV', names);
   const secs = `${(MOVE_T + WORK_T * c.mMax / 3).toFixed(1)} s at 1×`;
   if (hudCache.cycT !== secs) { hudCache.cycT = secs; $('#hCycle').title = `${c.live ? 'This cycle' : 'This order on a full line'}: ${secs}`; }
   showEl('hMeter', lay('meter'));
@@ -3355,13 +3406,20 @@ const YSCALE = 4.75; // bar height = 4.75 min: room for the longest possible cyc
 strip.innerHTML = '<div class="scap" aria-hidden="true"><span id="sCyc"></span><span id="sBal"></span></div>';
 const cells = STATIONS.map((s, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'st'; b.dataset.i = i;
-  b.innerHTML = `<span class="yb" aria-hidden="true"><span class="yw"></span><span class="yh"></span><span class="ym"></span><span class="yc"></span></span><i></i><span class="sn">${s}</span><span class="smin"></span><em>ST-0${i + 1}</em>`;
+  b.innerHTML = `<span class="yb" aria-hidden="true"><span class="yw"></span><span class="yh"></span><span class="ym"></span><span class="yc"></span></span><span class="sl"><i></i><em>0${i + 1}</em><span class="sn">${s}</span></span><span class="smin"></span>`;
   b.onclick = () => { flyToStation(i); emitE('stationTap', { station: i }); };
   strip.appendChild(b);
   return { b, w: b.querySelector('.yw'), h: b.querySelector('.yh'), m: b.querySelector('.ym'), c: b.querySelector('.yc'), min: b.querySelector('.smin'), s: {} };
 });
-// the strip's height moves the card above it and the overview framing (resize re-fits the overview when it is on pose)
-new ResizeObserver(() => { stageEl.style.setProperty('--strip-h', strip.offsetHeight + 'px'); if (sceneReady) resize(); }).observe(strip);
+// the bottom stack (the strip, then the readouts) moves the card above it and the overview framing, and so do the
+// controls on top when they wrap (resize re-fits the overview when it is on pose)
+const hudBot = $('#hudBot') || strip, hudTop = $('#hud');
+const stackRo = new ResizeObserver(() => {
+  stageEl.style.setProperty('--strip-h', hudBot.offsetHeight + 'px');
+  if (hudTop && hudTop.offsetParent) stageEl.style.setProperty('--hud-h', (hudTop.offsetTop + hudTop.offsetHeight) + 'px'); // where the controls end: the month ribbon sits under them
+  if (sceneReady) resize();
+});
+stackRo.observe(hudBot); if (hudTop) stackRo.observe(hudTop);
 const pc = x => (Math.max(0, x) / YSCALE * 100).toFixed(2) + '%';
 function setStyle(cell, key, prop, el, v) { if (cell.s[key] === v) return; cell.s[key] = v; el.style[prop] = v; }
 function drawStrip() {
@@ -3397,13 +3455,22 @@ function drawStrip() {
 
 /* ---------- interaction ---------- */
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function markSpeed() {
+  document.querySelectorAll('#speeds button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.speed === speed));
+  const mp = $('#mPause'), ms = $('#mSpeed');
+  if (mp) mp.setAttribute('aria-pressed', speed === 0);
+  if (ms) { ms.textContent = lastSpeed + '×'; ms.setAttribute('aria-label', `Speed ${lastSpeed}×, tap for the next`); }
+}
 document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => {
   speed = +b.dataset.speed; if (speed) lastSpeed = speed;
-  document.querySelectorAll('#speeds button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  updateHud();
+  markSpeed(); updateHud();
 });
+// phones: Pause and one speed button in the header stand in for the stage's group (they press its buttons)
+const pressSpeed = v => document.querySelector(`#speeds button[data-speed="${v}"]`).click();
+if ($('#mPause')) $('#mPause').onclick = () => pressSpeed(speed ? 0 : lastSpeed);
+if ($('#mSpeed')) $('#mSpeed').onclick = () => pressSpeed({ 1: 2, 2: 4, 4: 1 }[lastSpeed] || 1);
 // keyboard: Space plays and pauses the line (back to the speed it had), F follows a car (again: back to the overview),
-// H hides every control so the factory fills the window
+// H hides every control so the factory fills the window, Enter sends the order on the Order tab
 let lastSpeed = 1, scrollKeep = 0;
 function toast(html, ms = 1500) { // ms: how long it stays (a first-visit hint needs longer than a status note)
   const t = $('#toast'), hud = $('.hud-top');
@@ -3432,6 +3499,8 @@ document.addEventListener('keydown', e => {
     const bare = $('.app').classList.toggle('bare');
     if (!bare) scrollTo(0, scrollKeep);
     toast(bare ? 'Press <kbd>H</kbd> to show the controls' : 'Controls back · <kbd>H</kbd> hides them');
+  } else if (e.key === 'Enter' && !e.repeat && !e.isComposing && !$('#paneOrder').hidden && !$('.app').classList.contains('bare')) {
+    e.preventDefault(); $('#bSend').click(); // ↵: Send to line, while the Order tab is the one showing
   }
 });
 // off a control, Space belongs to the shortcut on key-up too (no page scroll); on a control its native press stands
@@ -3469,7 +3538,7 @@ canvas.addEventListener('pointerup', e => {
   if (hit) {
     const car = hit.object.userData.car;
     emitE('carTap', { car });
-    setMode('inspect', car); $('#hint').hidden = true;
+    setMode('inspect', car); { const tip = $('#hintTip'); if (tip) tip.hidden = true; }
     return;
   }
   let best = -1, bd = Infinity;
@@ -3481,18 +3550,22 @@ canvas.addEventListener('pointerup', e => {
 let downloads = null;
 (async () => {
   try { downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch { downloads = null; }
-  $('#exportRow').hidden = !downloads;
+  showExports(!!downloads);
 })();
+function showExports(on) { $('#exportRow').hidden = !on; const t = $('#tGlb'); if (t) t.hidden = !on; }
+// a save's result: in the Order tab's note, and over the factory when another tab is open (the header's Export GLB)
+function say(t) { note(t); if ($('#paneOrder').hidden) toast(t, 2400); }
 async function save(filename, data) {
   if (!downloads) return;
-  try { await downloads.save({ filename, data }); note(`Saved ${filename}.`); }
+  try { await downloads.save({ filename, data }); say(`Saved ${filename}.`); }
   catch (err) {
     const c = err && err.code;
-    if (c === 'declined') note('Save cancelled.');
-    else if (c === 'rate_limited') note('A save prompt is already open. Try again in a moment.');
-    else { note('Saving is not available in this view.'); if (c === 'unavailable' || c === 'not_granted') $('#exportRow').hidden = true; }
+    if (c === 'declined') say('Save cancelled.');
+    else if (c === 'rate_limited') say('A save prompt is already open. Try again in a moment.');
+    else { say('Saving is not available in this view.'); if (c === 'unavailable' || c === 'not_granted') showExports(false); }
   }
 }
+if ($('#tGlb')) $('#tGlb').onclick = () => $('#bGlb').click();
 $('#bPng').onclick = () => {
   renderer.render(scene, camera);
   canvas.toBlob(b => b && save(`has-toyline-${(tracked && tracked.wo) || 'line'}.png`, b), 'image/png');
@@ -3505,13 +3578,13 @@ $('#bGlb').onclick = async () => {
   let GLTFExporter, zipSync;
   try {
     [{ GLTFExporter }, { zipSync }] = await Promise.all([import('three/addons/exporters/GLTFExporter.js'), import('fflate')]);
-  } catch (e) { console.warn('[engine] GLB export libraries did not load:', e); note('The export tools could not load. Reload the page and try again.'); return; }
+  } catch (e) { console.warn('[engine] GLB export libraries did not load:', e); say('The export tools could not load. Reload the page and try again.'); return; }
   try {
     const buf = await new GLTFExporter().parseAsync(g, { binary: true, onlyVisible: true });
     const name = `has-toyline-${c0.wo || nextWo()}-${c0.cfg.body}`;
     const zip = zipSync({ [name + '.glb']: new Uint8Array(buf) });
     await save(name + '.zip', zip);
-  } catch (e) { note('Export failed. Try again with the car parked.'); }
+  } catch (e) { say('Export failed. Try again with the car parked.'); }
 };
 
 /* ---------- resize & loop ---------- */

@@ -571,23 +571,23 @@ function injectCss() {
   s.id = 'css-tutor';
   s.textContent = `
 .tu-bubble { box-sizing: border-box; max-width: 100%; margin-top: 8px; display: grid; gap: 6px; padding: 8px 12px 10px;
-  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface)); color: var(--ink);
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0;
+  background: var(--bg); color: var(--ink);
   font-family: var(--f-display); font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; text-align: left; }
 .tu-bubble.tu-hintonly { border-left-color: var(--muted); background: var(--surface); }
 .tu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .tu-who { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .tu-text p { margin: 0 0 6px; }
 .tu-text p:last-child { margin-bottom: 0; }
-.tu-text b { font-weight: 700; }
+.tu-text b { font-weight: 600; }
 .tu-text .tu-alt { color: var(--ink); }
-.tu-text .tu-strong { font-weight: 700; }
+.tu-text .tu-strong { font-weight: 600; }
 .tu-num { font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .tu-thinking { color: var(--muted); font-style: italic; animation: tu-pulse 1.4s ease-in-out infinite; }
 @keyframes tu-pulse { 50% { opacity: .55; } }
 .tu-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
-.tu-btn { min-height: 32px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
-  font: 600 12.5px var(--f-display); cursor: pointer; }
+.tu-btn { min-height: 36px; padding: 5px 12px; border: 1px solid var(--ctl, var(--line)); border-radius: 0; background: transparent; color: var(--ink);
+  font: 500 12.5px var(--f-display); cursor: pointer; }
 .tu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tu-bubble[data-state="busy"], .tu-bubble[data-state="interrupted"], .tu-bubble[data-state="error"] { border-left-color: var(--muted); }
 @media (max-width: 820px), (pointer: coarse) { .tu-btn { min-height: 44px; padding: 8px 14px; } }

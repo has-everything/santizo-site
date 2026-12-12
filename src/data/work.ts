@@ -235,10 +235,11 @@ export const toyline = {
   group: 'interactive' as const,
   year: '2026',
   tagline: 'Watch a car get built, and see what it costs.',
-  // The film at the top of the page: a 59 s demo of the app in use, with its interface, a cursor
+  // The film at the top of the page: a 58 s demo of the app in use, with its interface, a cursor
   // and captions (order a Van, the line builds it, the money, the truck, a month). Made by
-  // tools/capture-demo.mjs in the HAS Toyline project, re-encoded for the web (1920x1080, 7.5 MB).
-  // Since Nov 2026; before that, a clean 33 s capture of one car on the line.
+  // tools/capture-demo.mjs in the HAS Toyline project, re-encoded for the web (1920x1080, 6.9 MB).
+  // Since Nov 2026; before that, a clean 33 s capture of one car on the line. Rendered again in
+  // Dec 2026, when the app got its dark interface.
   film: { video: '/video/has-toyline-demo.mp4', poster: '/img/work/has-toyline/demo-poster.webp' },
   // A clean still of the factory (a frame of the earlier film), for the Related tiles
   still: '/img/work/has-toyline/poster.webp',
@@ -274,7 +275,8 @@ export const toyline = {
     { title: 'The money layer', body: 'A price over every station and a running tab on every car, then break-even and price charts, and a month you can run day by day.' },
   ],
   // Figures in story order: the order and its car, the build, the six models, the line, then the money layer.
-  // order.webp and models.webp are real app renders (Oct 2026): the Order tab beside the car it built, and
+  // order.webp and models.webp are real app renders (Oct 2026; order.webp again in Dec 2026, with the app's
+  // dark interface, and line.webp with it): the Order tab beside the car it built, and
   // the six models on the order-preview turntable, one render each at the same angle, set in a 3 x 2 grid.
   order: { src: '/img/work/has-toyline/order.webp', w: 2400, h: 1350, alt: 'HAS Toyline with the Order tab open for a teal wagon with GT stripes, No. 3 and luggage on the roof; beside it, that wagon built and parked in the lot, with its running tab', caption: 'The work order in the panel, the wagon the line built from it, and its running tab.' } as Still,
   squares: [
@@ -295,7 +297,7 @@ export const toyline = {
  * 1280 px (1.5 MB), where the bare birch car is painted, printed and gets its
  * wheels. It stays the tile: the demo film has the interface and a caption band,
  * which do not read at tile size. (The home page, where HAS Toyline runs full
- * width, plays a 19 s cut of the demo film instead: see `featured`.) */
+ * width, plays an 18 s cut of the demo film instead: see `featured`.) */
 export const toylineTile: WorkItem = {
   title: toyline.title,
   blurb: toyline.blurb,
@@ -546,7 +548,7 @@ const app = (title: string): WorkItem => {
 
 export const featured: WorkItem[] = [
   // The tile's subtitle is the page's, without the full stop, like the other captions.
-  // Full width here, so it plays a 19 s cut of the page's demo film, with its
+  // Full width here, so it plays an 18 s cut of the page's demo film, with its
   // captions, "Order a car" then "The line builds that exact car" (owner's ask,
   // Dec 2026); the smaller tiles elsewhere keep the clean 8 s loop.
   {

@@ -102,29 +102,35 @@ const unitSuffix = u => ({ min: 'min', '%': '%', cars: 'cars', h: 'h' }[u] || ''
 /* ---------------------------------------------------------------- CSS */
 const CSS = `
 .cs-root{display:flex;flex-direction:column;min-width:0;flex:1 0 auto}
-.cs-sec{padding:14px 16px;border-top:1px dashed var(--line);display:grid;gap:10px;min-width:0}
+.cs-sec{padding:18px var(--cs-pad,20px);border-top:1px solid var(--line);display:grid;gap:12px;min-width:0}
 .cs-root>.cs-sec:first-child,.cs-card>.cs-sec:first-child{border-top:0}
-.cs-lab{margin:0;font-weight:400;font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cs-lab{margin:0;font-weight:500;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cs-lab b{font-weight:500;color:var(--ink);letter-spacing:.04em}
-.cs-h2{margin:0;font-size:21px;line-height:1.12;font-weight:850;font-stretch:112%;letter-spacing:-.005em;text-wrap:balance}
-.cs-h3{margin:0;font-size:15px;line-height:1.25;font-weight:800;font-stretch:106%}
+.cs-h2{margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+/* where this lesson sits in the course: one cell a lesson, done in ink, this one in yellow */
+.cs-prog{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:4px}
+.cs-prog i{height:8px;box-sizing:border-box;border:1px solid var(--ctl,var(--line))}
+.cs-prog i.done{background:var(--ink);border-color:var(--ink)}
+.cs-prog i.now{background:var(--accent);border-color:var(--accent)}
+.cs-h3{margin:0;font-size:15px;line-height:1.25;font-weight:600}
 .cs-goal{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
-.cs-p{margin:0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.cs-p{margin:0;font-size:14px;line-height:1.55;color:var(--text,var(--ink));overflow-wrap:anywhere}
 .cs-p p{margin:0 0 6px}.cs-p p:last-child{margin:0}
 .cs-num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.93em;letter-spacing:-.01em;white-space:nowrap}
 .cs-muted{color:var(--muted)}
 .cs-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cs-btn{font:inherit;font-weight:700;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;line-height:1.2;text-align:center}
-.cs-btn:hover:not(:disabled){border-color:var(--muted)}
-.cs-btn.cs-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:800;font-stretch:108%}
+.cs-btn{font:inherit;font-weight:500;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--ctl,var(--line));border-radius:0;padding:8px 14px;min-height:44px;cursor:pointer;line-height:1.2;text-align:center}
+.cs-btn:hover:not(:disabled){background:var(--raise,var(--bg))}
+.cs-btn.cs-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.cs-btn.cs-primary:hover:not(:disabled){background:var(--accent);filter:brightness(1.06)}
 .cs-btn.cs-ghost{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
-.cs-btn.cs-small{font-size:12.5px;font-weight:600;padding:6px 10px;min-height:34px}
+.cs-btn.cs-small{font-size:12.5px;font-weight:500;padding:6px 10px;min-height:36px}
 .cs-btn:disabled{opacity:.45;cursor:default}
-/* one focus ring for every control: an ink outline on an accent halo reads on any background, both themes */
-.cs-btn:focus-visible,.cs-tile:focus-visible,.cs-opt:focus-visible,.cs-wrow:focus-visible,.cs-g:focus-visible,.cs-in:focus-visible,.cs-ta:focus-visible,.cs-wv:focus-visible,.cs-ideas input:focus-visible,.cs-mapbox>summary:focus-visible,details.cs-fold>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 4px var(--accent)}
+/* one focus ring for every control: a yellow line, 2 px clear of the control */
+.cs-btn:focus-visible,.cs-tile:focus-visible,.cs-opt:focus-visible,.cs-wrow:focus-visible,.cs-g:focus-visible,.cs-in:focus-visible,.cs-ta:focus-visible,.cs-wv:focus-visible,.cs-ideas input:focus-visible,.cs-mapbox>summary:focus-visible,details.cs-fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cs-fb:focus,.cs-model:focus,.cs-h2:focus,.cs-diff:focus,.cs-rhow:focus{outline:none}
-.cs-fb:focus-visible,.cs-model:focus-visible,.cs-h2:focus-visible,.cs-diff:focus-visible,.cs-rhow:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 4px var(--accent)}
-.cs-in{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:15px;width:7.2em;padding:7px 9px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px;box-sizing:border-box}
+.cs-fb:focus-visible,.cs-model:focus-visible,.cs-h2:focus-visible,.cs-diff:focus-visible,.cs-rhow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cs-in{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:15px;width:7.2em;padding:7px 9px;border:1px solid var(--line-strong);border-radius:0;background:var(--bg);color:var(--ink);min-height:44px;box-sizing:border-box}
 .cs-in[aria-invalid="true"]{border-color:var(--loss-ink)}
 .cs-in.ok{border-color:var(--gain-ink)}
 .cs-in:read-only{opacity:.9}
@@ -132,30 +138,30 @@ const CSS = `
 .cs-unit{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
 .cs-g{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-bottom:1.5px dotted currentColor;cursor:help;text-align:inherit;line-height:inherit}
 .cs-g[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 30%,transparent)}
-.cs-pop{position:fixed;z-index:60;max-width:min(300px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 28px color-mix(in srgb,var(--ink) 20%,transparent)}
+.cs-pop{position:fixed;z-index:60;max-width:min(300px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--ctl,var(--line));border-radius:0;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 0 0 1px var(--bg)}
 .cs-pop b{display:block;font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500;margin-bottom:3px}
 /* intro + map */
 .cs-intro p{margin:0}
 .cs-units{display:grid;gap:12px}
 .cs-unitrow{display:grid;gap:6px}
 .cs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
-.cs-tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;align-content:start;min-height:64px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cs-tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;align-content:start;min-height:64px;padding:10px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--ink)}
 .cs-tile:hover{border-color:var(--muted)}
-.cs-tile[aria-current="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--surface)}
+.cs-tile[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--sel,var(--surface))}
 .cs-tid{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;letter-spacing:.04em}
-.cs-ttl{font-size:12.5px;font-weight:700;line-height:1.2}
+.cs-ttl{font-size:12.5px;font-weight:600;line-height:1.2}
 .cs-ticksvg{width:14px;height:14px;color:var(--gain-ink);flex:none}
 .cs-tile.done .cs-tid{color:var(--ink)}
 .cs-mapbox>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .cs-mapbox>summary::-webkit-details-marker{display:none}
-.cs-mapbox>summary::after{content:"Show";font-family:var(--f-display);text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 9px;background:var(--bg)}
+.cs-mapbox>summary::after{content:"Show";font-family:var(--f-display);text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--ink);border:1px solid var(--ctl,var(--line));border-radius:0;padding:4px 9px;background:var(--bg)}
 .cs-mapbox[open]>summary::after{content:"Hide"}
 .cs-mapbox[open]>summary{margin-bottom:10px}
 /* lesson card */
 .cs-card{display:flex;flex-direction:column;min-width:0;border-top:1px solid var(--line);scroll-margin-top:64px}
 .cs-check,.cs-step,.cs-sec{scroll-margin-top:64px;scroll-margin-bottom:84px}
-.cs-head{display:grid;gap:6px;padding-top:16px}
-.cs-worked{display:grid;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.cs-head{display:grid;gap:12px;padding-top:20px}
+.cs-worked{display:grid;border:1px solid var(--line);border-radius:0;background:var(--bg);overflow:hidden}
 .cs-wrow{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-top:1px dashed var(--line);align-items:baseline;cursor:pointer;min-height:38px;font-size:13px;line-height:1.35}
 .cs-wrow:first-child{border-top:0}
 .cs-wrow:hover{background:var(--surface)}
@@ -164,20 +170,20 @@ const CSS = `
 .cs-wh{grid-column:1/-1;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--muted);line-height:1.45}
 .cs-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .cs-step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
-.cs-mark{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;display:grid;place-items:center;font-family:var(--f-mono);font-size:10.5px;color:var(--muted);background:var(--surface)}
-.cs-step.current .cs-mark{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 26%,var(--surface))}
+.cs-mark{width:22px;height:22px;border-radius:0;border:1px solid var(--ctl,var(--line));box-sizing:border-box;display:grid;place-items:center;font-family:var(--f-mono);font-size:10.5px;color:var(--muted);background:var(--surface)}
+.cs-step.current .cs-mark{border-color:var(--accent);color:var(--on-accent);background:var(--accent)}
 .cs-step.done .cs-mark{background:var(--gain);border-color:var(--gain);color:var(--surface)}
 .cs-step.done .cs-mark .cs-ticksvg{color:var(--surface);width:12px;height:12px}
 .cs-sbody{display:grid;gap:8px;min-width:0}
-.cs-stext{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.cs-stext{font-size:14px;line-height:1.5;color:var(--text,var(--ink));overflow-wrap:anywhere}
 .cs-step.done .cs-stext{color:var(--muted)}
 .cs-nudge{font-size:13px;line-height:1.45;border-left:3px solid var(--accent);padding:4px 10px;background:var(--bg);border-radius:0 6px 6px 0}
 .cs-step.done .cs-nudge{border-left-color:var(--line-strong);color:var(--ink)}
 .cs-widget:empty{display:none}
 .cs-widget{display:grid;gap:8px;min-width:0}
-.cs-note{font-size:13px;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.cs-note{font-size:13px;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:8px 10px;overflow-wrap:anywhere}
 /* receipts */
-.cs-rcpt{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 10px;display:grid;min-width:0}
+.cs-rcpt{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:0;padding:4px 10px;display:grid;min-width:0}
 .cs-rrow{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--line);min-height:34px}
 .cs-rrow:first-child{border-top:0}
 .cs-rrow.total{border-top:1px solid var(--ink);font-weight:600}
@@ -185,7 +191,7 @@ const CSS = `
 .cs-rrow .cs-rv{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
 .cs-rrow .cs-in{width:6.4em;font-size:13.5px;padding:4px 8px;min-height:34px;text-align:right}
 .cs-rrow .cs-rm{display:grid;place-items:center}
-.cs-rrow .cs-rx{color:var(--loss-ink);font-weight:700}
+.cs-rrow .cs-rx{color:var(--loss-ink);font-weight:600}
 .cs-rhow{grid-column:1/-1;color:var(--muted);font-size:11.5px;margin-top:-2px}
 .cs-rslip{font-family:var(--f-display);font-size:12.5px;line-height:1.4;color:var(--ink);border-left:3px solid var(--loss-ink);padding:2px 8px;margin:0 0 4px}
 .cs-ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -195,27 +201,27 @@ const CSS = `
 @media (max-width:380px){.cs-ab{grid-template-columns:minmax(0,1fr)}}
 .cs-ab .cs-rv{display:block;white-space:nowrap;text-align:right} /* never split a sum of money across lines */
 .cs-mapsec:empty,.cs-side:empty{display:none}
-.cs-abh{font-family:var(--f-display);font-weight:800;font-size:12.5px;padding:6px 0 4px}
+.cs-abh{font-family:var(--f-display);font-weight:600;font-size:12.5px;padding:6px 0 4px}
 .cs-diff{font-size:13.5px;line-height:1.5}
 /* checks */
 .cs-check{display:grid;gap:10px;min-width:0}
-.cs-check+.cs-check{border-top:1px dashed var(--line);padding-top:12px}
+.cs-check+.cs-check{border-top:1px solid var(--line);padding-top:14px}
 .cs-prompt{font-size:14.5px;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
 .cs-cbody{display:grid;gap:8px;min-width:0}
 .cs-fields{display:grid;gap:8px}
 .cs-frow{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:8px;align-items:center}
 .cs-frow label{font-size:13px;line-height:1.3}
-.cs-fm{display:grid;place-items:center;font-weight:700;color:var(--loss-ink)}
+.cs-fm{display:grid;place-items:center;font-weight:600;color:var(--loss-ink)}
 .cs-opts{display:grid;gap:6px}
-.cs-opt{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px;line-height:1.35;min-height:42px;color:var(--ink)}
+.cs-opt{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--ctl,var(--line));border-radius:0;background:var(--bg);cursor:pointer;font-size:14px;line-height:1.35;min-height:44px;color:var(--ink)}
 .cs-opt:hover:not([aria-disabled="true"]){border-color:var(--muted)}
-.cs-opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cs-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--sel,var(--bg))}
 .cs-opt.right{border-color:var(--gain-ink);box-shadow:inset 0 0 0 1px var(--gain-ink)}
 .cs-opt.wrong{border-color:var(--loss-ink);opacity:.75}
 .cs-opt.wrong .cs-ot{text-decoration:line-through}
 .cs-opt[aria-disabled="true"]{cursor:default}
-.cs-ob{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong);box-sizing:border-box;display:grid;place-items:center}
-.cs-opt[aria-pressed="true"] .cs-ob{border-color:var(--ink);background:var(--ink)}
+.cs-ob{flex:none;width:14px;height:14px;border-radius:0;border:1px solid var(--line-strong);box-sizing:border-box;display:grid;place-items:center}
+.cs-opt[aria-pressed="true"] .cs-ob{border-color:var(--accent);background:var(--accent)}
 .cs-opt.right .cs-ob{border-color:var(--gain-ink);background:var(--gain-ink)}
 .cs-opt.wrong .cs-ob{border-color:var(--loss-ink);background:var(--loss-ink)}
 .cs-stations{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -232,13 +238,13 @@ const CSS = `
 .cs-srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;border-top:1px dashed var(--line)}
 .cs-srow:first-child{border-top:0}
 .cs-srow .cs-stt{font-size:13.5px;line-height:1.35;display:flex;gap:6px;align-items:center}
-.cs-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
-.cs-seg button{all:unset;cursor:pointer;padding:6px 10px;font-size:12.5px;font-weight:600;min-height:32px;display:grid;place-items:center;color:var(--muted)}
-.cs-seg button+button{border-left:1px solid var(--line)}
+.cs-seg{display:inline-flex;border:1px solid var(--ctl,var(--line));border-radius:0;overflow:hidden;background:var(--bg)}
+.cs-seg button{all:unset;cursor:pointer;padding:6px 10px;font-size:12.5px;font-weight:500;min-height:36px;display:grid;place-items:center;color:var(--ink)}
+.cs-seg button+button{border-left:1px solid var(--ctl,var(--line))}
 .cs-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.cs-seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--accent)}
+.cs-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .cs-srow.wrong .cs-seg{border-color:var(--loss-ink)}
-.cs-srow .cs-sx{color:var(--loss-ink);font-weight:700}
+.cs-srow .cs-sx{color:var(--loss-ink);font-weight:600}
 .cs-chart{min-width:0}
 .cs-fb{border-left:3px solid var(--line);background:var(--bg);border-radius:0 8px 8px 0;padding:9px 12px;font-size:13.5px;line-height:1.5;display:grid;gap:6px;overflow-wrap:anywhere}
 .cs-fb p{margin:0}
@@ -248,19 +254,19 @@ const CSS = `
 .cs-fb .cs-need{font-weight:600}
 .cs-fb-solution{border-left-color:var(--accent)}.cs-fb-solution .cs-fbt{color:var(--ink)}
 .cs-fb-info{border-left-color:var(--muted)}.cs-fb-info .cs-fbt{color:var(--muted)}
-.cs-hintbox{font-size:13px;line-height:1.5;color:var(--ink);padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
+.cs-hintbox{font-size:13px;line-height:1.5;color:var(--ink);padding:8px 10px;border:1px dashed var(--line);border-radius:0}
 .cs-bubble{font-size:13px;line-height:1.5}
 .cs-warm{display:grid;gap:12px}
 /* explain-back, rule, notebook */
-.cs-ta{font:inherit;font-size:14px;line-height:1.45;width:100%;box-sizing:border-box;min-height:64px;resize:vertical;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cs-ta{font:inherit;font-size:14px;line-height:1.45;width:100%;box-sizing:border-box;min-height:64px;resize:vertical;padding:8px 10px;border:1px solid var(--line-strong);border-radius:0;background:var(--bg);color:var(--ink)}
 .cs-ideas{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .cs-ideas label{display:flex;gap:8px;align-items:center;font-size:13.5px;min-height:32px;cursor:pointer}
-.cs-ideas input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.cs-ideas input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .cs-ideas .cs-ii{display:flex;gap:8px;align-items:center;font-size:13.5px;min-height:28px}
-.cs-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;flex:none}
+.cs-dot{width:12px;height:12px;border-radius:0;border:1px solid var(--ctl,var(--line));box-sizing:border-box;flex:none}
 .cs-model{font-size:14px;line-height:1.5;margin:0;padding:8px 12px;border-left:3px solid var(--ink);background:var(--bg);border-radius:0 8px 8px 0}
-.cs-rule{border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));background:color-mix(in srgb,var(--accent) 13%,var(--surface));border-radius:10px;padding:12px 14px;display:grid;gap:6px}
-.cs-rule p{margin:0;font-size:15px;line-height:1.4;font-weight:750;font-stretch:104%}
+.cs-rule{border:1px solid var(--accent);background:var(--bg);border-radius:0;padding:14px 16px;display:grid;gap:8px}
+.cs-rule p{margin:0;font-size:15px;line-height:1.4;font-weight:600}
 .cs-take{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:1.5}
 .cs-nb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .cs-nb li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;font-size:13.5px;line-height:1.45}
@@ -274,7 +280,7 @@ details.cs-fold[open]>summary::after{content:"−"}
 details.cs-fold[open]>summary{margin-bottom:8px}
 /* challenges */
 .cs-chs{display:grid;gap:8px}
-.cs-ch{display:grid;gap:6px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.cs-ch{display:grid;gap:8px;border:1px solid var(--ctl,var(--line));border-radius:0;padding:16px;background:transparent}
 .cs-ch p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
 /* coach (phone) */
 .cs-coach{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0}
@@ -294,8 +300,9 @@ details.cs-fold[open]>summary{margin-bottom:8px}
 }
 @media (max-width:820px){
   .cs-spacer{height:76px}
-  .cs-h2{font-size:20px}
-  .cs-tiles{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .cs-root{--cs-pad:16px}
+  .cs-h2{font-size:22px}
+  .cs-tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
   .cs-ab .cs-rcpt{font-size:11px}
 }
 @media (max-width:380px){
@@ -1045,6 +1052,13 @@ export function mountCourse({ engine = null, app, econ = E, ledger = null, widge
   // section labels are headings (h3 under the lesson's h2), so screen readers can move part to part
   function sec(label, extra) { const s = h('section', { class: 'cs-sec' }); if (label) s.append(h('h3', { class: 'cs-lab' }, h('span', null, label), extra ? h('b', null, extra) : null)); return s; }
 
+  // the course at a glance under a lesson's title: one cell a lesson
+  function progStrip(L) {
+    const all = allLessons(), at = all.findIndex(l => l.id === L.id);
+    if (at < 0) return null;
+    return h('div', { class: 'cs-prog', role: 'img', 'aria-label': `Lesson ${at + 1} of ${all.length}` },
+      ...all.map((l, i) => h('i', { class: i === at ? 'now' : P.lessons[l.id]?.done ? 'done' : '' })));
+  }
   function buildCard() {
     const L = cur.lesson, ctx = cur.ctx, c = cur;
     const card = h('article', { class: 'cs-card', 'aria-labelledby': 'cs-title' });
@@ -1053,6 +1067,7 @@ export function mountCourse({ engine = null, app, econ = E, ledger = null, widge
     const head = h('section', { class: 'cs-sec cs-head' },
       h('div', { class: 'cs-lab' }, h('span', null, `Unit ${L.unit || 'A'} · ${L.short || L.id}`), h('b', null, L.minutes ? `${L.minutes} min` : '')),
       h('h2', { class: 'cs-h2', id: 'cs-title', tabindex: '-1' }, L.title),
+      progStrip(L),
       L.goal ? html('p', { class: 'cs-goal' }, val(L.goal, ctx)) : null);
     card.append(head);
     // warm-up
